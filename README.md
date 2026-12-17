@@ -10,24 +10,24 @@ A product strategy teardown, opportunity prioritization, feature proposal suite,
 
 ```mermaid
 flowchart LR
-    U[1. Understand: Files, Code Graph, Functions, Git Tree] --> P[2. Plan: Phases, Tasks, Allowed Commands]
-    P --> B[3. Build: Normal / Auto / Planned / Coffee Modes]
-    U -. Friction: Passive cross-repo breakages .-> O1[OPP-01: Contract Guard PRD]
-    U -. Friction: Windows .cmd CLI shims .-> O2[OPP-02: Pre-Flight Doctor]
-    P -. Friction: Flat command approval list .-> O3[OPP-03: Risk Classifier]
+    U["1. Understand: Files, Code Graph, Functions, Git Tree"] --> P["2. Plan: Phases, Tasks, Allowed Commands"]
+    P --> B["3. Build: Normal / Auto / Planned / Coffee Modes"]
+    U -. "Friction: Passive cross-repo breakages" .-> O1["OPP-01: Contract Guard PRD"]
+    U -. "Friction: Windows .cmd CLI shims" .-> O2["OPP-02: Pre-Flight Doctor"]
+    P -. "Friction: Flat command approval list" .-> O3["OPP-03: Risk Classifier"]
 ```
 
 ## Proposed Architecture — Blast-Radius & Cross-Repo Contract Guard (`OPP-01`)
 
 ```mermaid
 flowchart TD
-    E[Developer edits Route / Mongoose Schema] --> T[PR Reviewer or Git Tree triggers Contract Guard]
-    T --> AST[Local web-tree-sitter AST diff vs HEAD]
-    AST --> Q{Signature or Payload Changed?}
-    Q -- No --> SAFE[Show Safe Badge]
-    Q -- Yes --> G[Query sql.js local index + Frigga Org Graph]
-    G --> C[Classify Breaking / Needs Sync / Safe Callers]
-    C --> PL[One-Click: Stage Sync Plan in Tasks - Planned Mode]
+    E["Developer edits Route / Mongoose Schema"] --> T["PR Reviewer or Git Tree triggers Contract Guard"]
+    T --> AST["Local web-tree-sitter AST diff vs HEAD"]
+    AST --> Q{"Signature or Payload Changed?"}
+    Q -- No --> SAFE["Show Safe Badge"]
+    Q -- Yes --> G["Query sql.js local index + Frigga Org Graph"]
+    G --> C["Classify Breaking / Needs Sync / Safe Callers"]
+    C --> PL["One-Click: Stage Sync Plan in Tasks - Planned Mode"]
 ```
 
 ---
