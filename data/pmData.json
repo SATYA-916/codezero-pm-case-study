@@ -1,0 +1,222 @@
+{
+  "opportunities": [
+    {
+      "id": "OPP-01",
+      "rank": 1,
+      "title": "Blast-Radius & Cross-Repo Contract Guard",
+      "persona": "Full-Stack / Staff Engineer",
+      "problem": "API/schema edits silently break UI callers or sibling org services until CI fails.",
+      "impact": 9.5,
+      "effort": 5.0,
+      "priorityScore": 95,
+      "horizon": "Now (PRD)"
+    },
+    {
+      "id": "OPP-02",
+      "rank": 2,
+      "title": "Windows & CLI Pre-Flight Doctor",
+      "persona": "New Windows Developer",
+      "problem": "Global npm .cmd shims fail to spawn in Claude/Copilot SDKs without manual native path config.",
+      "impact": 9.0,
+      "effort": 3.0,
+      "priorityScore": 92,
+      "horizon": "Now"
+    },
+    {
+      "id": "OPP-03",
+      "rank": 3,
+      "title": "Plan Command Risk Classifier & Dry-Run",
+      "persona": "Tech Lead / Reviewer",
+      "problem": "Allowed commands in Tasks plans lack Read-Only vs Mutating vs Destructive classification.",
+      "impact": 8.5,
+      "effort": 4.0,
+      "priorityScore": 86,
+      "horizon": "Now"
+    },
+    {
+      "id": "OPP-04",
+      "rank": 4,
+      "title": "Guided First-Graph Onboarding Checklist",
+      "persona": "First-Time User",
+      "problem": "Settings and Session Usage start collapsed, hiding OpenRouter & indexing setup.",
+      "impact": 8.0,
+      "effort": 3.5,
+      "priorityScore": 82,
+      "horizon": "Next"
+    },
+    {
+      "id": "OPP-05",
+      "rank": 5,
+      "title": "CLI & Event Entry-Points in Functions",
+      "persona": "Backend / Tooling Dev",
+      "problem": "Functions tracing prioritizes HTTP endpoints, leaving CLI/extension repos sparse.",
+      "impact": 8.0,
+      "effort": 5.5,
+      "priorityScore": 76,
+      "horizon": "Next"
+    },
+    {
+      "id": "OPP-06",
+      "rank": 6,
+      "title": "Shareable Graph & Trace Snapshots",
+      "persona": "Team Collaborator",
+      "problem": "Engineers cannot embed interactive blast-radius links inside GitHub PR descriptions.",
+      "impact": 7.5,
+      "effort": 4.5,
+      "priorityScore": 74,
+      "horizon": "Next"
+    },
+    {
+      "id": "OPP-07",
+      "rank": 7,
+      "title": "Per-Turn Specialist Budget Meter",
+      "persona": "Power User",
+      "problem": "Users lack visibility into the 2M helperTokenBudget before specialists stop.",
+      "impact": 7.0,
+      "effort": 3.0,
+      "priorityScore": 72,
+      "horizon": "Next"
+    },
+    {
+      "id": "OPP-08",
+      "rank": 8,
+      "title": "Schema Drift Alerting on Re-Index",
+      "persona": "Full-Stack Engineer",
+      "problem": "Divergent DTOs between committed index and working tree aren't surfaced proactively.",
+      "impact": 7.5,
+      "effort": 6.0,
+      "priorityScore": 68,
+      "horizon": "Later"
+    },
+    {
+      "id": "OPP-09",
+      "rank": 9,
+      "title": "Skill Playbook Visual Editor & Validator",
+      "persona": "Enablement Lead",
+      "problem": "Custom .agents/skills SKILL.md files lack schema validation before team sharing.",
+      "impact": 6.5,
+      "effort": 4.0,
+      "priorityScore": 65,
+      "horizon": "Later"
+    },
+    {
+      "id": "OPP-10",
+      "rank": 10,
+      "title": "Interactive Conflict Hunk Explainer",
+      "persona": "All Developers",
+      "problem": "Git Tree merge conflicts require switching to Chat instead of inline Git Helper notes.",
+      "impact": 7.5,
+      "effort": 6.5,
+      "priorityScore": 63,
+      "horizon": "Later"
+    },
+    {
+      "id": "OPP-11",
+      "rank": 11,
+      "title": "Working-Tree vs Committed Citation Badge",
+      "persona": "Code Reviewer",
+      "problem": "Chat answers mix HEAD index and dirty tree lines without a visual tag.",
+      "impact": 6.0,
+      "effort": 3.0,
+      "priorityScore": 62,
+      "horizon": "Later"
+    },
+    {
+      "id": "OPP-12",
+      "rank": 12,
+      "title": "OpenRouter Quota & Credit Estimator",
+      "persona": "Cost-Conscious User",
+      "problem": "Paid model credit burn isn't estimated prior to long multi-specialist prompts.",
+      "impact": 6.0,
+      "effort": 4.5,
+      "priorityScore": 57,
+      "horizon": "Later"
+    }
+  ],
+  "prototypeScenarios": [
+    {
+      "id": "rename-readiness",
+      "label": "Rename virtual `readinessScore` -> `gateScore`",
+      "file": "server/src/models/Release.js",
+      "diffSnippet": "- releaseSchema.virtual('readinessScore').get(...)\n+ releaseSchema.virtual('gateScore').get(...)",
+      "severity": "Breaking",
+      "consumers": [
+        {
+          "repo": "shipgate-release-tracker",
+          "scope": "Local checkout",
+          "path": "server/src/routes/releases.js:34",
+          "kind": "Route Handler",
+          "impact": "Breaking",
+          "reason": "Returns `averageReadiness` and serializes `readinessScore` in GET /api/releases"
+        },
+        {
+          "repo": "shipgate-release-tracker",
+          "scope": "Local checkout",
+          "path": "client/src/components/ReleaseList.jsx:88",
+          "kind": "React UI",
+          "impact": "Breaking",
+          "reason": "Reads `release.readinessScore` to render progress bar width"
+        },
+        {
+          "repo": "shipgate-release-tracker",
+          "scope": "Local checkout",
+          "path": "client/src/components/ReleaseInspector.jsx:75",
+          "kind": "React UI",
+          "impact": "Breaking",
+          "reason": "Displays `{release.readinessScore}%` in inspector header"
+        },
+        {
+          "repo": "shipgate-release-tracker",
+          "scope": "Local checkout",
+          "path": "server/tests/api.test.js:47",
+          "kind": "Integration Test",
+          "impact": "Needs Sync",
+          "reason": "Asserts `expect(createRes.body.readinessScore).toBe(50)`"
+        },
+        {
+          "repo": "deploy-metrics-cli",
+          "scope": "Org repo (uncloned)",
+          "path": "src/collectors/shipgate.ts:19",
+          "kind": "External Consumer",
+          "impact": "Breaking",
+          "reason": "Parses `readinessScore` from `/api/releases` JSON payload"
+        }
+      ],
+      "planTasks": [
+        "Update `readinessScore` references in `server/src/routes/releases.js` or keep alias for 1 release",
+        "Migrate `ReleaseList.jsx` and `ReleaseInspector.jsx` to `gateScore`",
+        "Update assertions in `server/tests/api.test.js` and re-run `npm test`",
+        "Open follow-up task for `deploy-metrics-cli` (`src/collectors/shipgate.ts`)"
+      ]
+    },
+    {
+      "id": "add-region-enum",
+      "label": "Add optional `region` filter to `GET /api/releases`",
+      "file": "server/src/routes/releases.js",
+      "diffSnippet": "+ const { environment, status, region, search } = req.query;",
+      "severity": "Safe",
+      "consumers": [
+        {
+          "repo": "shipgate-release-tracker",
+          "scope": "Local checkout",
+          "path": "client/src/api/client.js:18",
+          "kind": "API Client",
+          "impact": "Safe",
+          "reason": "Optional query param; existing callers remain backward-compatible"
+        },
+        {
+          "repo": "shipgate-release-tracker",
+          "scope": "Local checkout",
+          "path": "server/tests/api.test.js:65",
+          "kind": "Integration Test",
+          "impact": "Needs Sync",
+          "reason": "Add regression case covering `?region=us-east`"
+        }
+      ],
+      "planTasks": [
+        "Add unit/integration test for optional `region` filter in `server/tests/api.test.js`",
+        "Expose optional Region dropdown in `client/src/App.jsx`"
+      ]
+    }
+  ]
+}
