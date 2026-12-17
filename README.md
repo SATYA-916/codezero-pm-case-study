@@ -1,5 +1,7 @@
 # CodeZero Product Management Case Study (`frigga.code0`)
 
+- **Live Interactive Case Study & Clickable Prototype (Vercel):** https://codezero-pm-case-study.vercel.app/
+
 A product strategy, teardown, prioritization, and interactive prototype repository evaluating **Frigga's CodeZero AI IDE** (`frigga.code0` v2.3.4) from a developer's perspective.
 
 ## Deliverables Map
