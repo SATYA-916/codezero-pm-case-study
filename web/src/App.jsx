@@ -18,11 +18,18 @@ const ARCHITECTURE_STEPS = [
 
 export default function App() {
   const [tab, setTab] = useState('prototype');
+  const [protoView, setProtoView] = useState('diff');
   const [horizonFilter, setHorizonFilter] = useState('All');
   const [selectedOppId, setSelectedOppId] = useState(pmData.opportunities[0].id);
   const [scenarioId, setScenarioId] = useState(pmData.prototypeScenarios[0].id);
   const [includeOfflineFallback, setIncludeOfflineFallback] = useState(false);
   const [generatedPlan, setGeneratedPlan] = useState(false);
+  const [teamSize, setTeamSize] = useState(18);
+  const [crossRepoPrs, setCrossRepoPrs] = useState(24);
+  const [debugHours, setDebugHours] = useState(3.5);
+
+  const estimatedBreakagesPrevented = Math.round(crossRepoPrs * 13 * 0.14 * 0.65);
+  const estimatedHoursSaved = Math.round(estimatedBreakagesPrevented * debugHours);
 
   const filteredOpps = useMemo(() => {
     if (horizonFilter === 'All') return pmData.opportunities;
@@ -179,16 +186,67 @@ export default function App() {
                         {activeScenario.severity}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => setGeneratedPlan(true)}
-                    >
-                      <Sparkles size={14} /> Create Sync Plan (Planned)
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="btn"
+                        style={{ background: protoView === 'diff' ? '#3f3f46' : '#27272a', color: '#f4f4f5', borderColor: '#52525b', padding: '6px 11px', fontSize: '12px' }}
+                        onClick={() => setProtoView('diff')}
+                      >
+                        Contract Diff
+                      </button>
+                      <button
+                        type="button"
+                        className="btn"
+                        style={{ background: protoView === 'graph' ? '#3f3f46' : '#27272a', color: '#f4f4f5', borderColor: '#52525b', padding: '6px 11px', fontSize: '12px' }}
+                        onClick={() => setProtoView('graph')}
+                      >
+                        Blast-Radius Graph
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => setGeneratedPlan(true)}
+                      >
+                        <Sparkles size={14} /> Create Sync Plan (Planned)
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="code-diff">{activeScenario.diffSnippet}</div>
+                  {protoView === 'diff' ? (
+                    <div className="code-diff">{activeScenario.diffSnippet}</div>
+                  ) : (
+                    <svg viewBox="0 0 640 210" style={{ width: '100%', background: '#141416', border: '1px solid #27272a', borderRadius: '8px', margin: '12px 0 16px' }}>
+                      <rect x="20" y="75" width="165" height="52" rx="8" fill="#27272a" stroke="#f59e0b" strokeWidth="2" />
+                      <text x="102" y="98" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fcd34d">
+                        {activeScenario.file.split('/').pop()}
+                      </text>
+                      <text x="102" y="114" textAnchor="middle" fontSize="9.5" fill="#a1a1aa">
+                        Modified Contract
+                      </text>
+                      {visibleConsumers.map((consumer, idx) => {
+                        const y = 24 + idx * (170 / Math.max(visibleConsumers.length, 1));
+                        const strokeColor = consumer.impact === 'Breaking' ? '#fb7185' : consumer.impact === 'Needs Sync' ? '#fbbf24' : '#34d399';
+                        return (
+                          <g key={`${consumer.repo}-${consumer.path}`}>
+                            <line
+                              x1="185"
+                              y1="101"
+                              x2="320"
+                              y2={y + 15}
+                              stroke={strokeColor}
+                              strokeWidth="1.8"
+                              strokeDasharray={consumer.scope.includes('uncloned') ? '5,4' : undefined}
+                            />
+                            <rect x="320" y={y} width="300" height="30" rx="6" fill="#27272a" stroke={strokeColor} />
+                            <text x="332" y={y + 19} fontSize="10.5" fill="#f4f4f5">
+                              {consumer.repo === 'deploy-metrics-cli' ? '[org] ' : ''}{consumer.path} ({consumer.impact})
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </svg>
+                  )}
 
                   {includeOfflineFallback && (
                     <div
@@ -393,6 +451,43 @@ export default function App() {
                       {idx < ARCHITECTURE_STEPS.length - 1 && <ArrowRight size={15} color="#71717a" />}
                     </div>
                   ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="panel">
+              <div className="panel-head">
+                <h2>Quarterly ROI &amp; Regression Prevention Simulator (OPP-01)</h2>
+                <span className="mono">Interactive Product Model</span>
+              </div>
+              <div className="panel-body">
+                <div className="grid-2" style={{ alignItems: 'center' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <label style={{ fontSize: '13px', fontWeight: 600 }}>
+                      Engineering Team Size: <span className="mono">{teamSize} devs</span>
+                      <input type="range" min="5" max="100" value={teamSize} onChange={(e) => setTeamSize(Number(e.target.value))} style={{ width: '100%' }} />
+                    </label>
+                    <label style={{ fontSize: '13px', fontWeight: 600 }}>
+                      Cross-Repo PRs / Week: <span className="mono">{crossRepoPrs} PRs</span>
+                      <input type="range" min="5" max="120" value={crossRepoPrs} onChange={(e) => setCrossRepoPrs(Number(e.target.value))} style={{ width: '100%' }} />
+                    </label>
+                    <label style={{ fontSize: '13px', fontWeight: 600 }}>
+                      Avg. Breakage Triage + Fix Time: <span className="mono">{debugHours} hrs</span>
+                      <input type="range" min="1" max="12" step="0.5" value={debugHours} onChange={(e) => setDebugHours(Number(e.target.value))} style={{ width: '100%' }} />
+                    </label>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <div className="caller-card" style={{ marginBottom: 0 }}>
+                      <div className="kpi-label">Breakages Caught Early / Qtr</div>
+                      <div className="kpi-val" style={{ color: '#047857' }}>{estimatedBreakagesPrevented}</div>
+                      <div className="kpi-sub">Based on 14% contract drift rate &times; 65% catch</div>
+                    </div>
+                    <div className="caller-card" style={{ marginBottom: 0 }}>
+                      <div className="kpi-label">Dev Hours Saved / Qtr</div>
+                      <div className="kpi-val" style={{ color: '#d97706' }}>{estimatedHoursSaved} hrs</div>
+                      <div className="kpi-sub">~{(estimatedHoursSaved / (teamSize * 40)).toFixed(1)} sprints reclaimed</div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
