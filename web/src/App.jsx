@@ -22,6 +22,7 @@ export default function App() {
   const [horizonFilter, setHorizonFilter] = useState('All');
   const [selectedOppId, setSelectedOppId] = useState(pmData.opportunities[0].id);
   const [scenarioId, setScenarioId] = useState(pmData.prototypeScenarios[0].id);
+  const [selectedConsumerPath, setSelectedConsumerPath] = useState(pmData.prototypeScenarios[0].consumers[0].path);
   const [includeOfflineFallback, setIncludeOfflineFallback] = useState(false);
   const [generatedPlan, setGeneratedPlan] = useState(false);
   const [teamSize, setTeamSize] = useState(18);
@@ -53,6 +54,14 @@ export default function App() {
     return activeScenario.consumers.filter((c) => c.scope === 'Local checkout');
   }, [activeScenario, includeOfflineFallback]);
 
+  const activeConsumer = useMemo(
+    () =>
+      visibleConsumers.find((c) => c.path === selectedConsumerPath) ||
+      visibleConsumers[0] ||
+      null,
+    [visibleConsumers, selectedConsumerPath]
+  );
+
   return (
     <>
       <header className="nav-banner">
@@ -71,6 +80,27 @@ export default function App() {
       </header>
 
       <div className="shell">
+        <div className="panel" style={{ marginBottom: '18px', borderLeft: '4px solid #d97706' }}>
+          <div className="panel-body" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+            <div style={{ maxWidth: '760px' }}>
+              <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#b45309', marginBottom: '4px' }}>
+                15-Second Executive TL;DR
+              </div>
+              <div style={{ fontSize: '14px', fontWeight: 600 }}>
+                CodeZero already builds a cross-repo structural graph locally via <span className="mono">web-tree-sitter</span>, but that graph stays passive until a developer manually opens it. Turning it into an edit-time <strong>Cross-Repo Contract Guard</strong> inside <span className="mono">PR Reviewer</span> &amp; <span className="mono">Git Tree</span> prevents silent breaking changes before merge.
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <a className="btn" href="https://github.com/SATYA-916/codezero-pm-case-study/blob/main/docs/04-prd-blast-radius-contract-guard.md" target="_blank" rel="noreferrer">
+                Full PRD (GitHub)
+              </a>
+              <a className="btn" href="https://shipgate-release-tracker.vercel.app/" target="_blank" rel="noreferrer">
+                Target Repo App
+              </a>
+            </div>
+          </div>
+        </div>
+
         <section className="kpi-grid">
           <div className="kpi">
             <div className="kpi-label">Product Opportunities</div>
@@ -158,6 +188,7 @@ export default function App() {
                       className={`scenario-btn ${sc.id === activeScenario.id ? 'active' : ''}`}
                       onClick={() => {
                         setScenarioId(sc.id);
+                        setSelectedConsumerPath(sc.consumers[0]?.path || '');
                         setGeneratedPlan(false);
                       }}
                     >
@@ -228,17 +259,30 @@ export default function App() {
                         const y = 24 + idx * (170 / Math.max(visibleConsumers.length, 1));
                         const strokeColor = consumer.impact === 'Breaking' ? '#fb7185' : consumer.impact === 'Needs Sync' ? '#fbbf24' : '#34d399';
                         return (
-                          <g key={`${consumer.repo}-${consumer.path}`}>
+                          <g
+                            key={`${consumer.repo}-${consumer.path}`}
+                            style={{ cursor: 'pointer' }}
+                            onClick={() => setSelectedConsumerPath(consumer.path)}
+                          >
                             <line
                               x1="185"
                               y1="101"
                               x2="320"
                               y2={y + 15}
                               stroke={strokeColor}
-                              strokeWidth="1.8"
+                              strokeWidth={activeConsumer?.path === consumer.path ? '3' : '1.6'}
                               strokeDasharray={consumer.scope.includes('uncloned') ? '5,4' : undefined}
                             />
-                            <rect x="320" y={y} width="300" height="30" rx="6" fill="#27272a" stroke={strokeColor} />
+                            <rect
+                              x="320"
+                              y={y}
+                              width="300"
+                              height="30"
+                              rx="6"
+                              fill={activeConsumer?.path === consumer.path ? '#3f3f46' : '#27272a'}
+                              stroke={strokeColor}
+                              strokeWidth={activeConsumer?.path === consumer.path ? '2.2' : '1.2'}
+                            />
                             <text x="332" y={y + 19} fontSize="10.5" fill="#f4f4f5">
                               {consumer.repo === 'deploy-metrics-cli' ? '[org] ' : ''}{consumer.path} ({consumer.impact})
                             </text>
@@ -246,6 +290,20 @@ export default function App() {
                         );
                       })}
                     </svg>
+                  )}
+
+                  {activeConsumer && (
+                    <div style={{ marginBottom: '14px', padding: '12px', borderRadius: '8px', border: '1px solid #3f3f46', background: '#141416' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap', gap: '6px' }}>
+                        <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#fcd34d' }}>
+                          CodeZero Index Preview ({activeConsumer.scope}): {activeConsumer.repo}/{activeConsumer.path}
+                        </span>
+                        <span className={`pill ${impactPill(activeConsumer.impact)}`}>{activeConsumer.impact}</span>
+                      </div>
+                      <pre style={{ margin: 0, fontFamily: 'var(--mono)', fontSize: '11.5px', color: '#e4e4e7', overflowX: 'auto' }}>
+                        {activeConsumer.codePreview}
+                      </pre>
+                    </div>
                   )}
 
                   {includeOfflineFallback && (
@@ -265,11 +323,19 @@ export default function App() {
                   )}
 
                   <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#a1a1aa', marginBottom: '8px', letterSpacing: '0.05em' }}>
-                    Impacted Consumers ({visibleConsumers.length})
+                    Impacted Consumers ({visibleConsumers.length}) — Click any row or graph node to inspect source
                   </div>
 
                   {visibleConsumers.map((consumer) => (
-                    <div className="ide-caller" key={`${consumer.repo}-${consumer.path}`}>
+                    <div
+                      className="ide-caller"
+                      key={`${consumer.repo}-${consumer.path}`}
+                      onClick={() => setSelectedConsumerPath(consumer.path)}
+                      style={{
+                        cursor: 'pointer',
+                        borderColor: activeConsumer?.path === consumer.path ? '#f59e0b' : '#3f3f46',
+                      }}
+                    >
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                         <div>
                           <span className="mono" style={{ background: '#18181b', color: '#93c5fd', borderColor: '#3f3f46' }}>

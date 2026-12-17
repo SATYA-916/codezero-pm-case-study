@@ -147,7 +147,8 @@
           "path": "server/src/routes/releases.js:34",
           "kind": "Route Handler",
           "impact": "Breaking",
-          "reason": "Returns `averageReadiness` and serializes `readinessScore` in GET /api/releases"
+          "reason": "Returns `averageReadiness` and serializes `readinessScore` in GET /api/releases",
+          "codePreview": "32: const averageReadiness = totalReleases\n33:   ? Math.round(releases.reduce((sum, r) => {\n34:       return sum + (r.readinessScore ?? 0); // BREAKS: field renamed to gateScore\n35:     }, 0) / totalReleases)\n36:   : 0;"
         },
         {
           "repo": "shipgate-release-tracker",
@@ -155,7 +156,8 @@
           "path": "client/src/components/ReleaseList.jsx:88",
           "kind": "React UI",
           "impact": "Breaking",
-          "reason": "Reads `release.readinessScore` to render progress bar width"
+          "reason": "Reads `release.readinessScore` to render progress bar width",
+          "codePreview": "86: <div className=\"progress-bar\">\n87:   <div className=\"progress-fill\"\n88:     style={{ width: `${release.readinessScore || 0}%` }} /> // BREAKS: renders 0%\n89: </div>"
         },
         {
           "repo": "shipgate-release-tracker",
@@ -163,7 +165,8 @@
           "path": "client/src/components/ReleaseInspector.jsx:75",
           "kind": "React UI",
           "impact": "Breaking",
-          "reason": "Displays `{release.readinessScore}%` in inspector header"
+          "reason": "Displays `{release.readinessScore}%` in inspector header",
+          "codePreview": "73: <div className=\"section-label\">Readiness</div>\n74: <div style={{ fontSize: '24px', fontWeight: 700 }}>\n75:   {release.readinessScore}% // BREAKS: displays undefined%\n76: </div>"
         },
         {
           "repo": "shipgate-release-tracker",
@@ -171,7 +174,8 @@
           "path": "server/tests/api.test.js:47",
           "kind": "Integration Test",
           "impact": "Needs Sync",
-          "reason": "Asserts `expect(createRes.body.readinessScore).toBe(50)`"
+          "reason": "Asserts `expect(createRes.body.readinessScore).toBe(50)`",
+          "codePreview": "46: expect(createRes.status).toBe(201);\n47: expect(createRes.body.readinessScore).toBe(50); // NEEDS SYNC\n48: expect(createRes.body.auditLog.length).toBeGreaterThan(0);"
         },
         {
           "repo": "deploy-metrics-cli",
@@ -179,7 +183,8 @@
           "path": "src/collectors/shipgate.ts:19",
           "kind": "External Consumer",
           "impact": "Breaking",
-          "reason": "Parses `readinessScore` from `/api/releases` JSON payload"
+          "reason": "Parses `readinessScore` from `/api/releases` JSON payload",
+          "codePreview": "17: interface ShipGateRelease { serviceName: string; readinessScore: number; }\n18: export function mapReadiness(r: ShipGateRelease) {\n19:   return { service: r.serviceName, score: r.readinessScore }; // BREAKS ACROSS REPO\n20: }"
         }
       ],
       "planTasks": [
@@ -202,7 +207,8 @@
           "path": "client/src/api/client.js:18",
           "kind": "API Client",
           "impact": "Safe",
-          "reason": "Optional query param; existing callers remain backward-compatible"
+          "reason": "Optional query param; existing callers remain backward-compatible",
+          "codePreview": "17: listReleases: (params = {}) => {\n18:   const query = new URLSearchParams(params).toString();\n19:   return requestJson(`/releases${query ? `?${query}` : ''}`); // SAFE: optional param\n20: }"
         },
         {
           "repo": "shipgate-release-tracker",
@@ -210,7 +216,8 @@
           "path": "server/tests/api.test.js:65",
           "kind": "Integration Test",
           "impact": "Needs Sync",
-          "reason": "Add regression case covering `?region=us-east`"
+          "reason": "Add regression case covering `?region=us-east`",
+          "codePreview": "64: const filtered = await request(app).get('/api/releases?region=us-east');\n65: expect(filtered.status).toBe(200); // NEEDS SYNC: add new test assertion"
         }
       ],
       "planTasks": [
